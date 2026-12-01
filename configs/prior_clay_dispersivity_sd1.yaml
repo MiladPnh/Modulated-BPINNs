@@ -1,0 +1,6 @@
+# SI Section 4, prior (ii): adopted prior, sd of ln a_Lc = 1.0.
+inherit: paper.yaml
+checkpoint: checkpoints/prior_clay_dispersivity_sd1
+prior:
+  name: adopted
+  sd_a_Lc: 1.0

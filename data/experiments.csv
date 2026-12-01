@@ -1,0 +1,10 @@
+experiment_id,porosity_middle_layer,Q_mL_min,q_darcy_mm_min,C0_mg_L,varied_factor
+1,0.371,0.4,1.9894,100.0,baseline
+2,0.371,1.0,4.9736,100.0,flow_rate
+3,0.371,2.5,12.434,100.0,flow_rate
+4,0.371,0.4,1.9894,150.0,inlet_concentration
+5,0.371,0.4,1.9894,200.0,inlet_concentration
+6,0.371,0.4,1.9894,250.0,inlet_concentration
+7,0.371,0.4,1.9894,300.0,inlet_concentration
+8,0.424,0.4,1.9894,100.0,porosity_low_clay
+9,0.399,0.4,1.9894,100.0,porosity_medium_clay

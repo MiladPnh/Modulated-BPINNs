@@ -1,0 +1,35 @@
+# SI Table 4 and SI Fig. 1.
+inherit: paper.yaml
+sensitivity:
+  mcmc_table: results/mcmc_batch_affinity/table.json     # or runs/mcmc_batch_affinity/table.json after a rerun
+  runs:
+    - checkpoint: checkpoints/adopted_prior
+      config: configs/paper.yaml
+      label: 'Prior $\beta$ center 2.06 mg/g (adopted)'
+      table_label: 'Adopted (Section 3.5.3)'
+      beta_centre: '2.06'
+      width: '1'
+    - checkpoint: checkpoints/prior_sd_x2
+      config: configs/prior_sd_x2.yaml
+      label: 'Prior $\beta$ center 2.06 mg/g, all $\sigma_{p,j}\times 2$'
+      table_label: 'Adopted, all $\sigma_{p,j} \times 2$'
+      beta_centre: '2.06'
+      width: '2'
+    - checkpoint: checkpoints/prior_clay_dispersivity_sd1
+      config: configs/prior_clay_dispersivity_sd1.yaml
+      label: 'Prior $\beta$ center 2.06 mg/g, $\sigma_{p,2}\times 2$'
+      table_label: 'Adopted, $\sigma_{p,2} \times 2$'
+      beta_centre: '2.06'
+      width: '1 ($\sigma_{p,2} = 1.0$)'
+    - checkpoint: checkpoints/prior_unconverted_capacity
+      config: configs/prior_unconverted_capacity.yaml
+      label: 'Prior $\beta$ center 40 mg/g'
+      table_label: 'Unconverted batch capacity'
+      beta_centre: '40'
+      width: '1'
+    - checkpoint: checkpoints/prior_unconverted_capacity_sd_x2
+      config: configs/prior_unconverted_capacity_sd_x2.yaml
+      label: 'Prior $\beta$ center 40 mg/g, all $\sigma_{p,j}\times 2$'
+      table_label: 'Unconverted batch capacity, all $\sigma_{p,j} \times 2$'
+      beta_centre: '40'
+      width: '2'

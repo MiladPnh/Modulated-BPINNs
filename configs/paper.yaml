@@ -1,0 +1,63 @@
+# Settings of the paper (adopted prior). Paths are relative to the repository root.
+data_dir: data
+checkpoint: checkpoints/adopted_prior        # trained network used by evaluate / figures / timing
+
+# Finite-volume reference solver (codebpinn.fdm; SI Section 1)
+fdm:
+  nx: 100                    # nodes over the 92 mm column (dx = 0.93 mm)
+  rtol: 1.0e-5               # Radau IIA relative tolerance
+
+# Prior on ln theta, theta = (a_Ls [mm], a_Lc [mm], alpha [L/mg], beta [mg/g])
+#   medians 2 mm, 5 mm, 3e-3 L/mg and beta = 2/3 x 58.4 mg/g x f_c(porosity) (2.06 mg/g at porosity 0.371);
+#   standard deviations of ln theta 0.5, 0.5, 1, 1
+prior:
+  name: adopted
+  sd_scale: 1.0
+  sd_a_Lc: null
+
+# Training (codebpinn.train; SI Table 1)
+train:
+  iterations: 60001          # iterations 0 ... 60,000
+  seed: 0
+  w_data: 3000
+  w_pde: 1000
+  w_inlet: 1.0e+5
+  w_outlet: 1.0e+5
+  w_initial: 1.0e+5
+  w_interface: 1.0e+5
+  gamma: 0.1                 # interface flux weight
+  w_theta: 78.94736842105263 # = w_data / 38 (38 samples per breakthrough curve)
+  kl_weight_final: 1.0e-4
+  rho_init: -6.0             # initial posterior sd of the solver weights softplus(-6) = 2.5e-3
+  noise_floor: 0.02
+  n_interface: 4096
+  pde_ramp: 4000
+  log_every: 2000
+  save_every: 5000
+  cuda_graphs: true
+
+# Evaluation of a trained network against the FDM and the data (codebpinn.evaluate; SI Table 3)
+evaluate:
+  n_fdm: 200
+  n_weight: 50
+  processes: 8
+  seed: 0
+
+# Figures 3-9 and Table 2 (codebpinn.figures)
+figures:
+  n_fdm: 1000                # FDM runs in Figs 4-5
+  n_weight: 100              # solver weight draws per evaluation
+  processes: 4
+  seed: 0
+  dpi: 300
+
+# Least-squares calibration of the FDM, no prior (codebpinn.lsq; SI Table 2)
+lsq:
+  starts: configs/lsq_starts.json
+  experiments: null
+  fix_a_Ls: null
+
+# Cost of the network and of the FDM (codebpinn.timing; SI Section 1.2)
+timing:
+  repeats: 30
+  experiments: [1, 3, 9]

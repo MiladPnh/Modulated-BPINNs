@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article below."
+title: "CoDe-BPINN: code and data"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/MiladPnh/Modulated-BPINNs"
+authors:
+  - family-names: Panahi
+    given-names: Milad
+    orcid: "https://orcid.org/0000-0002-8776-5297"
+  - family-names: Porta
+    given-names: Giovanni Michele
+    orcid: "https://orcid.org/0000-0002-0636-373X"
+  - family-names: Riva
+    given-names: Monica
+    orcid: "https://orcid.org/0000-0002-7304-4114"
+  - family-names: Guadagnini
+    given-names: Alberto
+    orcid: "https://orcid.org/0000-0003-3959-9690"
+preferred-citation:
+  type: article
+  title: "Probabilistic Inverse Modeling of Contaminant Transport via a Conditioned-on-Design Bayesian Physics Informed Neural Network"
+  authors:
+    - family-names: Panahi
+      given-names: Milad
+    - family-names: Porta
+      given-names: Giovanni Michele
+    - family-names: Riva
+      given-names: Monica
+    - family-names: Guadagnini
+      given-names: Alberto
+  year: 2026
+  journal: "arXiv preprint"
+  url: "https://arxiv.org/abs/2608.17591"
+  doi: "10.48550/arXiv.2608.17591"
+  identifiers:
+    - type: other
+      value: "arXiv:2608.17591"
+      description: "arXiv identifier"
+    - type: doi
+      value: "10.48550/arXiv.2608.17591"

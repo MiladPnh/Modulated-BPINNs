@@ -1,0 +1,9 @@
+# FDM calibration with the adopted prior (SI Table 2).
+inherit: paper.yaml
+mcmc:
+  prior: {name: adopted}
+  steps: 14000
+  widths: [1.0]
+  chains: 4
+  experiments: null
+  processes: 16
