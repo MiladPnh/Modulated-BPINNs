@@ -16,6 +16,7 @@ import matplotlib.transforms as transforms                                # noqa
 import numpy as np                                                        # noqa: E402
 import seaborn as sns                                                     # noqa: E402
 import torch                                                              # noqa: E402
+from matplotlib.colors import LogNorm                                     # noqa: E402
 from matplotlib.lines import Line2D                                       # noqa: E402
 from matplotlib.ticker import MultipleLocator                             # noqa: E402
 from scipy.stats import chi2                                              # noqa: E402
@@ -211,6 +212,9 @@ def fig_verification(ctx, nums, exp_id, name, pool):
     c_pinn_std = mu.std(0, ddof=1).reshape(T_grid.shape)                   # sigma_S: epistemic
     xt_obs = xt_tensor(np.full_like(t_obs, LENGTH), t_obs, ctx)
     mu_obs = solver_samples(ctx, xt_obs, lam, ctx["n_w"])
+    # total predictive sd at the outlet (as in Fig. 3): weights + predicted noise; the noise is fitted only at x = L
+    sg = solver_samples(ctx, xt_tensor(np.full_like(t_fdm, LENGTH), t_fdm, ctx), lam, ctx["n_w"], noise=True)
+    btc_total_s = np.sqrt(mu.var(0).reshape(T_grid.shape)[:, -1] + (sg ** 2).mean(0) + ctx["floor"] ** 2)
 
     error_field = c_pinn_mean - c_fdm_mean
     rel_l2 = np.linalg.norm(error_field) / np.linalg.norm(c_fdm_mean)
@@ -251,15 +255,15 @@ def fig_verification(ctx, nums, exp_id, name, pool):
     ax3.set_yticks([])
 
     ax4 = axes[1, 0]
-    btc_pinn_m, btc_pinn_s = c_pinn_mean[:, -1], c_pinn_std[:, -1]
+    btc_pinn_m, btc_pinn_s = c_pinn_mean[:, -1], btc_total_s
     btc_fdm_m = c_fdm_mean[:, -1]
     btc_fdm_lo, btc_fdm_hi = np.percentile(ens[:, :, -1], [2.5, 97.5], axis=0)
     btc_rel_l2 = np.linalg.norm(btc_pinn_m - btc_fdm_m) / np.linalg.norm(btc_fdm_m)
     ax4.plot(t_fdm, btc_fdm_m, 'k--', linewidth=2.5, label=r'$\mathbb{E} [\hat{{C}}_{{FDM}} (x=L,t)]$')
-    ax4.fill_between(t_fdm, btc_fdm_lo, btc_fdm_hi, color='grey', alpha=0.5, label=r'95% interval ($\theta$)')
+    ax4.fill_between(t_fdm, btc_fdm_lo, btc_fdm_hi, color='grey', alpha=0.5, label=r'95% CI ($\sigma_\theta$)')
     ax4.plot(t_fdm, btc_pinn_m, 'm-', linewidth=2.5, label=r'$\mathbb{E} [\hat{C}_{\mathcal{S}}(x=L,t)]$')
     ax4.fill_between(t_fdm, btc_pinn_m - 1.96 * btc_pinn_s, btc_pinn_m + 1.96 * btc_pinn_s, color='cyan', alpha=0.5,
-                     label=r'95% interval ($\sigma_\mathcal{S}$)')
+                     label=r'95% CI ($\sigma_{total}^{\mathcal{S}}$)')
     ax4.plot(t_obs, obs, 'o', color='white', markersize=7, markeredgecolor='k', markeredgewidth=1.2, label='Measured')
     ax4.set_title(r"d) Outlet BTC" + r"  |  " + f'$Rel. L^2_{{\\hat{{C}}(x)}}$: ' + f'{btc_rel_l2:.3f}', fontsize=24)
     ax4.set_xlabel(r"$t$ (min)", fontsize=20)
@@ -268,26 +272,26 @@ def fig_verification(ctx, nums, exp_id, name, pool):
     legend_clear(ax4, ax4.lines + ax4.collections, ['lower right', 'upper left', 'center right'], fontsize=18)
 
     d_pinn, d_fdm = c_pinn_std, c_fdm_std
-    vmax_shared = max(np.percentile(d_pinn, 99.5), np.percentile(d_fdm, 100))
-    ticks_shared = [0, vmax_shared / 2, vmax_shared]
+    # separate colour scales: sigma_S is about ten times smaller than sigma_theta
+    vmax_e, vmax_f = float(np.percentile(d_pinn, 99.5)), float(np.percentile(d_fdm, 100))
     ax5 = axes[1, 1]
-    cp5 = ax5.pcolormesh(T_grid, X_grid, np.clip(d_pinn, 0.0, vmax_shared), cmap='gist_heat', vmin=0.0,
-                         vmax=vmax_shared, shading='gouraud', rasterized=True)
+    cp5 = ax5.pcolormesh(T_grid, X_grid, np.clip(d_pinn, 0.0, vmax_e), cmap='gist_heat', vmin=0.0,
+                         vmax=vmax_e, shading='gouraud', rasterized=True)
     ax5.set_title(r"e) Solver ($\mathcal{S}$) Uncertainty", fontsize=24)
     ax5.set_xlabel(r"$t$ (min)", fontsize=20)
     ax5.set_ylabel(r"$x$ (mm)", fontsize=20)
     ax5.set_yticks([])
     cbar5 = fig.colorbar(cp5, ax=ax5, label=r'$\sigma_\mathcal{S}$', extend='max')
     ax6 = axes[1, 2]
-    cp6 = ax6.pcolormesh(T_grid, X_grid, np.clip(d_fdm, 0.0, vmax_shared), cmap='gist_heat', vmin=0.0,
-                         vmax=vmax_shared, shading='gouraud', rasterized=True)
+    cp6 = ax6.pcolormesh(T_grid, X_grid, np.clip(d_fdm, 0.0, vmax_f), cmap='gist_heat', vmin=0.0,
+                         vmax=vmax_f, shading='gouraud', rasterized=True)
     ax6.set_title(r"f) FDM Parametric Uncertainty", fontsize=24)
     ax6.set_xlabel(r"$t$ (min)", fontsize=20)
     ax6.set_yticks([])
     cbar6 = fig.colorbar(cp6, ax=ax6, label=r'$\sigma_{\theta}$', extend='max')
-    for cb in (cbar5, cbar6):
-        cb.set_ticks(ticks_shared)
-        cb.set_ticklabels([f"{t:.3f}" for t in ticks_shared])
+    for cb, vm in ((cbar5, vmax_e), (cbar6, vmax_f)):
+        cb.set_ticks([0, vm / 2, vm])
+        cb.set_ticklabels([f"{t:.3f}" for t in (0, vm / 2, vm)])
         cb.ax.tick_params(labelsize=20)
     for ax in [ax1, ax2, ax3, ax5, ax6]:
         ax.axhline(X_INTERFACE_1, color='white', linestyle='--', alpha=0.8)
@@ -306,11 +310,12 @@ def fig_verification(ctx, nums, exp_id, name, pool):
         data_window_t_max=float(t_obs.max()), outlet_relL2_net_vs_fdm=float(btc_rel_l2),
         field_max_abs_diff=float(max_abs_err),
         sigma_S_max=float(d_pinn.max()), sigma_S_p99_5=float(np.percentile(d_pinn, 99.5)),
-        sigma_theta_max=float(d_fdm.max()), outlet_sigma_S_max=float(btc_pinn_s.max()),
+        sigma_theta_max=float(d_fdm.max()), outlet_sigma_S_max=float(c_pinn_std[:, -1].max()),
+        outlet_sigma_total_max=float(btc_pinn_s.max()),
         outlet_sigma_theta_max=float(ens[:, :, -1].std(0).max()),
         rmse_net_vs_data=float(np.sqrt(np.mean((net_obs - obs) ** 2))),
         rmse_fdm_mean_vs_data=float(np.sqrt(np.mean((fdm_obs - obs) ** 2))),
-        coverage_data_in_sigma_S_band=float(np.mean((obs >= lo_s) & (obs <= hi_s))),
+        coverage_data_in_total_band=float(np.mean((obs >= lo_s) & (obs <= hi_s))),
         coverage_data_in_theta_band=float(np.mean((obs >= lo_t) & (obs <= hi_t))),
         theta_median=dict(zip(PARAM_NAMES, np.median(th, 0).tolist())))
 
@@ -358,8 +363,7 @@ def fig_multivariate(ctx, eps_n, c0_n, name):
                  arrowprops=dict(facecolor='black', shrink=0.05))
     indices = [0, 50, 99]
     colors = ['#1f77b4', '#ff7f0e', '#2ca02c']
-    labels_q = [f'Low flow, $q$ = {q_axis[0]:.2f}', f'Intermediate, $q$ = {q_axis[50]:.2f} (no exp.)',
-                f'High flow, $q$ = {q_axis[99]:.2f}']
+    labels_q = ['95% CI @ Low Flow', '95% CI @ Med Flow (not tested)', '95% CI @ High Flow']
     for idx, color, lab in zip(indices, colors, labels_q):
         sub_cov = cov_np[idx][np.ix_([2, 3], [2, 3])]
         mean_vec = [mu_alpha[idx], mu_beta[idx]]
@@ -388,8 +392,7 @@ def fig_multivariate(ctx, eps_n, c0_n, name):
     ax3.grid(True, linestyle=':', alpha=0.6)
     plt.tight_layout()
     corners = ['upper left', 'upper right', 'lower left', 'lower right']
-    legend_clear(ax2, ax2.lines + ax2.patches, corners, grow=4, fontsize=16, framealpha=0.75,
-                 title=r'95% regions, $q$ in mm/min', title_fontsize=16)
+    legend_clear(ax2, ax2.lines + ax2.patches, corners, grow=4, fontsize=16, framealpha=0.75)
     lines1, labels1 = ax3.get_legend_handles_labels()
     lines2, labels2 = ax3_twin.get_legend_handles_labels()
     legend_clear(ax3, ax3.lines + ax3.collections + ax3_twin.lines, corners[1::-1] + corners[2:], lines1 + lines2,
@@ -468,14 +471,19 @@ def fig_parameter_maps(ctx, nums, C0_fixed=100.0):
     eps_axis_phys = eps_norm_vals * sc.p_range[0] + sc.p_min[0]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18, 7))
-    im1 = ax1.pcolormesh(q_axis_phys, eps_axis_phys, beta_pred.T, cmap='berlin', shading='auto', rasterized=True)
-    contour1 = ax1.contour(q_axis_phys, eps_axis_phys, beta_pred.T, levels=8, colors='white', linewidths=0.8)
-    clabel_clear(ax1, contour1, fontsize=18, fmt='%.1f')
+    im1 = ax1.pcolormesh(q_axis_phys, eps_axis_phys, beta_pred.T, cmap='berlin', shading='auto', rasterized=True,
+                         norm=LogNorm(vmin=beta_pred.min(), vmax=beta_pred.max()))
+    levels = [v for v in (0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0) if beta_pred.min() < v < beta_pred.max()]
+    contour1 = ax1.contour(q_axis_phys, eps_axis_phys, beta_pred.T, levels=levels, colors='white', linewidths=0.8)
+    clabel_clear(ax1, contour1, fontsize=18, fmt=lambda v: f"{v:g}")
     ax1.set_title('a)', fontsize=34, fontfamily='Calibri', pad=18)
     ax1.set_xlabel(r'Darcy Flux $q$ [mm/min]', fontsize=18)
     ax1.set_ylabel(r'Middle Layer Porosity $\varepsilon_{\Omega_2}$ [-]', fontsize=18)
     cbar1 = fig.colorbar(im1, ax=ax1)
     cbar1.set_label(r'Max. Sorption $\beta$ [mg/g]', fontsize=18)
+    ticks = [v for v in (0.05, 0.1, 0.2, 0.5, 1, 2, 3) if beta_pred.min() <= v <= beta_pred.max()]
+    cbar1.set_ticks(ticks)
+    cbar1.set_ticklabels([f"{v:g}" for v in ticks])
     im2 = ax2.pcolormesh(q_axis_phys, eps_axis_phys, a_Lc_pred.T, cmap='berlin', shading='auto', rasterized=True)
     contour2 = ax2.contour(q_axis_phys, eps_axis_phys, a_Lc_pred.T, levels=8, colors='white', linewidths=0.8)
     clabel_clear(ax2, contour2, fontsize=18, fmt='%.1f')
