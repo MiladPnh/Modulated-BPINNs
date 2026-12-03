@@ -66,13 +66,13 @@ class FDMConfig:
 
 @dataclass(frozen=True)
 class PriorConfig:
-    """Prior on ln theta (Section 3.5.3 of the paper and SI Section 4)."""
+    """Prior on ln theta (Section 3.5.3 of the paper and SI Section 3)."""
     name: str = "adopted"
     sd_scale: float = 1.0
     sd_a_Lc: float | None = None
 
     def __post_init__(self):
-        if self.name not in ("adopted", "unconverted_capacity", "batch_affinity"):
+        if self.name not in ("adopted", "batch_affinity"):
             raise ValueError(f"unknown prior {self.name!r}")
 
 
@@ -128,13 +128,6 @@ class MCMCConfig:
 
 
 @dataclass(frozen=True)
-class LSQConfig:
-    starts: str = "configs/lsq_starts.json"      # first starting point per experiment (second: prior median)
-    experiments: tuple[int, ...] | None = None
-    fix_a_Ls: float | None = None    # hold the sand dispersivity at this value [mm]
-
-
-@dataclass(frozen=True)
 class TimingConfig:
     repeats: int = 30
     experiments: tuple[int, ...] = (1, 3, 9)
@@ -151,7 +144,6 @@ class Config:
     evaluate: EvaluateConfig = field(default_factory=EvaluateConfig)
     figures: FigureConfig = field(default_factory=FigureConfig)
     mcmc: MCMCConfig = field(default_factory=MCMCConfig)
-    lsq: LSQConfig = field(default_factory=LSQConfig)
     timing: TimingConfig = field(default_factory=TimingConfig)
     sensitivity: dict[str, Any] = field(default_factory=dict)
 
@@ -213,7 +205,7 @@ def resolve(path: str | Path | None) -> Path | None:
 def load_config(path: str | Path | None = None) -> Config:
     """Read a YAML configuration (see the module docstring)."""
     raw = _read(Path(path).resolve()) if path is not None else {}
-    sections = {k: raw.pop(k, None) for k in ("fdm", "prior", "train", "evaluate", "figures", "mcmc", "lsq", "timing")}
+    sections = {k: raw.pop(k, None) for k in ("fdm", "prior", "train", "evaluate", "figures", "mcmc", "timing")}
     cfg = Config(path=Path(path) if path else None,
                  data_dir=resolve(raw.pop("data_dir", DATA_DIR)),
                  checkpoint=resolve(raw.pop("checkpoint", None)),
@@ -223,7 +215,6 @@ def load_config(path: str | Path | None = None) -> Config:
                  evaluate=_build(EvaluateConfig, sections["evaluate"]),
                  figures=_build(FigureConfig, sections["figures"]),
                  mcmc=_build(MCMCConfig, sections["mcmc"]),
-                 lsq=_build(LSQConfig, sections["lsq"]),
                  timing=_build(TimingConfig, sections["timing"]),
                  sensitivity=raw.pop("sensitivity", {}) or {})
     if raw:

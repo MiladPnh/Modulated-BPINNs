@@ -363,7 +363,8 @@ def fig_multivariate(ctx, eps_n, c0_n, name):
                  arrowprops=dict(facecolor='black', shrink=0.05))
     indices = [0, 50, 99]
     colors = ['#1f77b4', '#ff7f0e', '#2ca02c']
-    labels_q = ['95% CI @ Low Flow', '95% CI @ Med Flow (not tested)', '95% CI @ High Flow']
+    mid = '95% CI @ Med Flow (not tested)' if name == "multivariate_baseline" else '95% CI @ Med Flow'
+    labels_q = ['95% CI @ Low Flow', mid, '95% CI @ High Flow']
     for idx, color, lab in zip(indices, colors, labels_q):
         sub_cov = cov_np[idx][np.ix_([2, 3], [2, 3])]
         mean_vec = [mu_alpha[idx], mu_beta[idx]]
@@ -435,8 +436,8 @@ def fig_sensitivity(ctx, nums, design):
     limit = np.max(np.abs(sens_maps))
     for i, ax in enumerate(axes):
         data = sens_maps[i]
-        pcm = ax.pcolormesh(T_grid, X_grid, data, cmap='bwr', vmin=-limit, vmax=limit, shading='auto', rasterized=True)
-        contour = ax.contour(T_grid, X_grid, data, levels=5, colors='black', linewidths=1., alpha=0.7)
+        pcm = ax.pcolormesh(T_grid, X_grid, data, cmap='berlin', vmin=0, vmax=limit, shading='auto', rasterized=True)
+        contour = ax.contour(T_grid, X_grid, data, levels=5, colors='white', linewidths=1., alpha=0.7)
         clabel_clear(ax, contour, fontsize=20, fmt='%.2f')
         ax.axhline(X_INTERFACE_1, color='gray', linestyle='--', alpha=0.9)
         ax.axhline(X_INTERFACE_2, color='gray', linestyle='--', alpha=0.9)
@@ -445,7 +446,7 @@ def fig_sensitivity(ctx, nums, design):
         if i == 0:
             ax.set_ylabel("x (mm)", fontsize=18)
     cbar = fig.colorbar(pcm, ax=ax)
-    cbar.set_label('Gradient', fontsize=14)
+    cbar.set_label('Gradient Magnitude', fontsize=14)
     plt.tight_layout()
     save(fig, ctx, "sensitivity_maps")
     nums["fig9_sensitivity_maps"] = dict(

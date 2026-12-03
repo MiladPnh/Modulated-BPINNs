@@ -17,7 +17,6 @@ codebpinn-train = "codebpinn.train:main"
 codebpinn-evaluate = "codebpinn.evaluate:main"
 codebpinn-figures = "codebpinn.figures:main"
 codebpinn-mcmc = "codebpinn.mcmc:main"
-codebpinn-lsq = "codebpinn.lsq:main"
 codebpinn-prior-sensitivity = "codebpinn.prior_sensitivity:main"
 codebpinn-timing = "codebpinn.timing:main"
 

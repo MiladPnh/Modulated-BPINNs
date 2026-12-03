@@ -1,5 +1,0 @@
-# SI Section 4, prior (iii): ln beta centred at ln 40 mg/g.
-inherit: paper.yaml
-checkpoint: checkpoints/prior_unconverted_capacity
-prior:
-  name: unconverted_capacity

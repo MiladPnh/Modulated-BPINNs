@@ -1,4 +1,4 @@
-# SI Section 4: ln alpha centred at ln 0.030 L/mg (sd 0.25). No checkpoint is provided.
+# SI Section 3: ln alpha centred at ln 0.030 L/mg (sd 0.25). No checkpoint is provided.
 # The SI statement on this prior used --iterations 150001 --stop-at 60000.
 inherit: paper.yaml
 checkpoint: null

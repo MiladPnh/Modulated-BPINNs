@@ -1,4 +1,4 @@
-# SI Section 4, prior (i): adopted prior, all standard deviations x 2.
+# SI Section 3, prior (i): adopted prior, all standard deviations x 2.
 inherit: paper.yaml
 checkpoint: checkpoints/prior_sd_x2
 prior:

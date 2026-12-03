@@ -35,8 +35,6 @@ class Prior:
 
     def mean(self, lam: torch.Tensor) -> torch.Tensor:
         """Prior mean of ln theta [B, 4] (or [1, 4]) for scaled designs lam [B, 3]."""
-        if self.cfg.name == "unconverted_capacity":
-            return self.log_median.unsqueeze(0)
         por = lam[:, 0:1] * self.p_rng[0] + self.p_min[0]
         ln_beta = torch.log(COLUMN_FACTOR * BATCH_CAPACITY * clay_fraction(por))
         if self.cfg.name == "batch_affinity":

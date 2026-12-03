@@ -36,7 +36,7 @@ train:
   save_every: 5000
   cuda_graphs: true
 
-# Evaluation of a trained network against the FDM and the data (codebpinn.evaluate; SI Table 3)
+# Evaluation of a trained network against the FDM and the data (codebpinn.evaluate)
 evaluate:
   n_fdm: 200
   n_weight: 50
@@ -50,12 +50,6 @@ figures:
   processes: 4
   seed: 0
   dpi: 300
-
-# Least-squares calibration of the FDM, no prior (codebpinn.lsq; SI Table 2)
-lsq:
-  starts: configs/lsq_starts.json
-  experiments: null
-  fix_a_Ls: null
 
 # Cost of the network and of the FDM (codebpinn.timing; SI Section 1.2)
 timing:

@@ -288,7 +288,7 @@ def summarize(cases, data_dir, nx: int) -> tuple[list[dict], list[dict]]:
 
 
 def si_table_rows(table: list[dict], rows: list[dict]) -> tuple[str, str]:
-    """Rows of SI Table 2 (w = 1, experiment 8 excluded) and the convergence statement."""
+    """LaTeX rows of a per-experiment calibration table (w = 1, experiment 8 excluded) and the convergence statement."""
     def sci(v):
         m, e = f"{v:.2e}".split("e")
         return f"${m} \\times 10^{{{int(e)}}}$"

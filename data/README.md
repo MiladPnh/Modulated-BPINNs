@@ -13,7 +13,7 @@ laboratory workbook (one sheet per experiment); see `C_over_C0` below for the va
 | Layer 1, 0–21 mm | washed quartz sand (50–70 mesh), porosity 0.43, no sorption |
 | Layer 2, 21–71 mm | reactive layer: Mt-II organo-clay (montmorillonite modified with CTPC and SDS) dispersed in the sand; porosity 0.371, 0.399 or 0.424 depending on the experiment |
 | Layer 3, 71–92 mm | quartz sand as layer 1 |
-| Bulk density of the reactive layer | 1.5 × 10⁻³ g/mm³ (value used in the models) |
+| Bulk density of the reactive layer | 1.33 × 10⁻³ g/mm³ (value used in the models) |
 
 The inlet is at x = 0 and the outlet at x = 92 mm. The models assume a solute-free column at t = 0 and a step of the
 inlet concentration from 0 to C0.

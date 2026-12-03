@@ -1,6 +1,0 @@
-# SI Section 4, prior (iv): prior (iii), all standard deviations x 2.
-inherit: paper.yaml
-checkpoint: checkpoints/prior_unconverted_capacity_sd_x2
-prior:
-  name: unconverted_capacity
-  sd_scale: 2.0

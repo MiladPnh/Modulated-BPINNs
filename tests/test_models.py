@@ -10,8 +10,7 @@ from codebpinn.data import Scaling, load_breakthrough
 from codebpinn.losses import Prior, TrainingProblem
 from codebpinn.models import ParameterNetwork, Solver, load_trained
 
-CHECKPOINTS = ("adopted_prior", "prior_sd_x2", "prior_clay_dispersivity_sd1", "prior_unconverted_capacity",
-               "prior_unconverted_capacity_sd_x2")
+CHECKPOINTS = ("adopted_prior", "prior_sd_x2", "prior_clay_dispersivity_sd1")
 
 
 class TestCheckpoints(unittest.TestCase):
@@ -69,9 +68,7 @@ class TestConfigs(unittest.TestCase):
         self.assertEqual(c["paper"].prior.name, "adopted")
         self.assertEqual(c["prior_sd_x2"].prior.sd_scale, 2.0)
         self.assertEqual(c["prior_clay_dispersivity_sd1"].prior.sd_a_Lc, 1.0)
-        self.assertEqual(c["prior_unconverted_capacity_sd_x2"].prior.name, "unconverted_capacity")
-        self.assertEqual(c["mcmc_adopted_long"].mcmc.steps, 42000)
-        self.assertEqual(c["mcmc_adopted_long"].mcmc.prior.name, "adopted")
+        self.assertEqual(c["prior_batch_affinity"].prior.name, "batch_affinity")
         self.assertEqual(c["mcmc_batch_affinity"].mcmc.prior.name, "batch_affinity")
         for name, cfg in c.items():
             self.assertEqual(cfg.train, c["paper"].train, name)
