@@ -23,6 +23,7 @@ checkpoints/     trained networks of the paper (adopted prior and two prior vari
 results/         timing of the network and of the FDM
 data/            breakthrough curves and experiment table (see data/README.md)
 tests/           unit tests
+extras/          additional analyses not reported in the paper (FDM calibrations, see extras/README.md)
 ```
 
 ## Installation

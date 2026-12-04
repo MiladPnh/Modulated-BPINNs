@@ -1,0 +1,6 @@
+# As mcmc_adopted.yaml, 42,000 steps for experiments 2, 6 and 9.
+inherit: mcmc_adopted.yaml
+mcmc:
+  steps: 42000
+  experiments: [2, 6, 9]
+  processes: 12
