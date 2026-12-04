@@ -5,7 +5,6 @@ import numpy as np
 
 from codebpinn.data import Scaling, load_breakthrough, load_experiments
 from codebpinn.massbalance import sorbed_from_breakthrough
-from codebpinn.mcmc import to_u, to_z
 
 
 class TestData(unittest.TestCase):
@@ -38,10 +37,6 @@ class TestData(unittest.TestCase):
         S = sorbed_from_breakthrough(d.t_min.to_numpy(float), d.C_over_C0.to_numpy(float), 0.371,
                                      float(d.q_darcy.iloc[0]), 100.0)
         self.assertAlmostEqual(S, 0.58164, places=5)
-
-    def test_sampler_coordinates(self):
-        z = np.log([2.0, 5.0, 3e-3, 40.0])
-        np.testing.assert_allclose(to_z(to_u(z, 150.0), 150.0), z, rtol=1e-12)
 
 
 if __name__ == "__main__":

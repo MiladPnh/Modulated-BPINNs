@@ -11,17 +11,16 @@ advection-dispersion with Langmuir sorption in a
 three-layer column (sand / organo-clay / sand) with a parameter network that maps the experimental design
 λ = (reactive-layer porosity, Darcy flux q, inlet concentration C0) to a log-normal distribution of
 θ = (a_Ls, a_Lc, α, β). It is trained on the outlet breakthrough curves of nine column experiments. The repository
-also contains the finite-volume reference solver (FDM), its Bayesian calibration used in the prior sensitivity analysis,
-and the mass balance of the measured curves.
+also contains the finite-volume reference solver (FDM) and the mass balance of the measured curves.
 
 ## Contents
 
 ```
-codebpinn/       package: train, evaluate, figures, mcmc, prior_sensitivity, timing, massbalance,
+codebpinn/       package: train, evaluate, figures, prior_sensitivity, timing, massbalance,
                  models, losses, fdm, config, data
 configs/         run configurations (YAML)
 checkpoints/     trained networks of the paper (adopted prior and two prior variants)
-results/         summary of the FDM calibration and timing
+results/         timing of the network and of the FDM
 data/            breakthrough curves and experiment table (see data/README.md)
 tests/           unit tests
 ```
@@ -44,16 +43,14 @@ SciPy 1.16.3, pandas 2.3.3, Matplotlib 3.10.7, seaborn 0.13.2. Commands are run 
 | Figs. 3-9, Table 2 | `python -m codebpinn.figures --config configs/paper.yaml` | `checkpoints/adopted_prior/figures/` | 1.5 min |
 | Network vs FDM and data | `python -m codebpinn.evaluate --config configs/paper.yaml` | `checkpoints/adopted_prior/evaluation.json` | 25 s |
 | SI Table 2, SI Fig. 1 | `python -m codebpinn.prior_sensitivity --config configs/prior_sensitivity.yaml` | `runs/prior_sensitivity/` | 10 s |
-| SI Table 2, last row | `python -m codebpinn.mcmc run --config configs/mcmc_batch_affinity.yaml`<br>`python -m codebpinn.mcmc summarize --run-dir runs/mcmc_batch_affinity` | `runs/mcmc_batch_affinity/table.json` | 57 min |
 | SI Section 1.2 | `python -m codebpinn.timing --config configs/paper.yaml` | `checkpoints/adopted_prior/timing.json` | 30 s |
 | Sorbed amount from the data | `python -m codebpinn.massbalance` | printed | 1 s |
 
 Figure files: `breakthrough_curves` (Fig. 3), `verification_exp1` (Fig. 4), `verification_exp9` (Fig. 5),
 `multivariate_baseline` (Fig. 6), `multivariate_extrapolation` (Fig. 7), `parameter_maps` (Fig. 8),
 `sensitivity_maps` (Fig. 9), `table2_rows.tex` (Table 2); `numbers.json` contains the values quoted in the text.
-`prior_sensitivity` reads the batch-affinity calibration from `results/mcmc_batch_affinity/table.json`.
 
-Times were measured on an Intel Core i9-13900KF with an NVIDIA RTX 4090; the MCMC run uses 16 processes.
+Times were measured on an Intel Core i9-13900KF with an NVIDIA RTX 4090.
 
 ## Training
 
@@ -63,15 +60,13 @@ python -m codebpinn.train --config configs/paper.yaml
 
 The run takes 17.5 min on an RTX 4090 and writes `solver.pth`, `parameter_network.pth` and `history.json` to
 `runs/paper/`. Pass `--run-dir runs/paper` to `evaluate`, `figures` or `timing` to use it. The prior variants of SI
-Section 3 are trained with the same command and the following configurations (`prior_batch_affinity.yaml` with the
-flags given in its header):
+Section 3 are trained with the same command and the following configurations:
 
 | Configuration | Prior |
 |---|---|
 | `paper.yaml` | adopted prior (Section 3.5.3) |
 | `prior_sd_x2.yaml` | adopted, all standard deviations × 2 |
 | `prior_clay_dispersivity_sd1.yaml` | adopted, sd of ln a_Lc = 1.0 |
-| `prior_batch_affinity.yaml` | ln α centred at ln 0.030 (sd 0.25) |
 
 With the same seed, GPU and library versions, training reproduces the loss histories in `checkpoints/*/history.json`.
 GPU arithmetic is not strictly deterministic, so repeated runs may drift slowly. The `C_over_C0` column of

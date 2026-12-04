@@ -16,7 +16,6 @@ dependencies = ["torch>=2.1", "numpy>=1.24", "scipy>=1.10", "pandas>=2.0", "matp
 codebpinn-train = "codebpinn.train:main"
 codebpinn-evaluate = "codebpinn.evaluate:main"
 codebpinn-figures = "codebpinn.figures:main"
-codebpinn-mcmc = "codebpinn.mcmc:main"
 codebpinn-prior-sensitivity = "codebpinn.prior_sensitivity:main"
 codebpinn-timing = "codebpinn.timing:main"
 

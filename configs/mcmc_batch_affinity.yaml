@@ -1,9 +1,0 @@
-# FDM calibration with ln alpha centred at ln 0.030 L/mg (SI Section 3, Table 2 last row).
-inherit: paper.yaml
-mcmc:
-  prior: {name: batch_affinity}
-  steps: 14000
-  widths: [1.0]
-  chains: 4
-  experiments: null
-  processes: 16

@@ -31,8 +31,6 @@ DESIGN_NAMES = ("porosity", "q_darcy", "C0")     # lambda: reactive-layer porosi
 PARAM_NAMES = ("a_Ls", "a_Lc", "alpha", "beta")  # theta: dispersivities [mm], Langmuir alpha [L/mg], beta [mg/g]
 PRIOR_LOG_MEDIAN = (2.0, 5.0, 3e-3, 40.0)        # prior medians of theta before the capacity conversion
 PRIOR_LOG_SD = (0.5, 0.5, 1.0, 1.0)              # prior sd of ln theta
-BATCH_AFFINITY = 0.030                           # batch Langmuir affinity K_L [L/mg]
-BATCH_AFFINITY_LOG_SD = 0.25
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
@@ -72,7 +70,7 @@ class PriorConfig:
     sd_a_Lc: float | None = None
 
     def __post_init__(self):
-        if self.name not in ("adopted", "batch_affinity"):
+        if self.name != "adopted":
             raise ValueError(f"unknown prior {self.name!r}")
 
 
@@ -117,17 +115,6 @@ class FigureConfig:
 
 
 @dataclass(frozen=True)
-class MCMCConfig:
-    prior: PriorConfig = field(default_factory=PriorConfig)
-    steps: int = 14000               # per chain; the second half is the sample
-    widths: tuple[float, ...] = (1.0,)   # prior-width factors (multiply the prior sds)
-    chains: int = 4                  # per experiment and width
-    experiments: tuple[int, ...] | None = None   # null: all nine
-    processes: int | None = None     # null: all CPU cores
-    start_profile: str = "configs/mcmc_start_profile.json"   # alpha profiles used for the chain starts
-
-
-@dataclass(frozen=True)
 class TimingConfig:
     repeats: int = 30
     experiments: tuple[int, ...] = (1, 3, 9)
@@ -143,7 +130,6 @@ class Config:
     train: TrainConfig = field(default_factory=TrainConfig)
     evaluate: EvaluateConfig = field(default_factory=EvaluateConfig)
     figures: FigureConfig = field(default_factory=FigureConfig)
-    mcmc: MCMCConfig = field(default_factory=MCMCConfig)
     timing: TimingConfig = field(default_factory=TimingConfig)
     sensitivity: dict[str, Any] = field(default_factory=dict)
 
@@ -164,8 +150,6 @@ def _build(cls: type, values: dict[str, Any] | None) -> Any:
     unknown = set(values) - set(known)
     if unknown:
         raise KeyError(f"unknown keys for {cls.__name__}: {sorted(unknown)}")
-    if cls is MCMCConfig and "prior" in values:
-        values["prior"] = _build(PriorConfig, values["prior"])
     return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in values.items()})
 
 
@@ -205,7 +189,7 @@ def resolve(path: str | Path | None) -> Path | None:
 def load_config(path: str | Path | None = None) -> Config:
     """Read a YAML configuration (see the module docstring)."""
     raw = _read(Path(path).resolve()) if path is not None else {}
-    sections = {k: raw.pop(k, None) for k in ("fdm", "prior", "train", "evaluate", "figures", "mcmc", "timing")}
+    sections = {k: raw.pop(k, None) for k in ("fdm", "prior", "train", "evaluate", "figures", "timing")}
     cfg = Config(path=Path(path) if path else None,
                  data_dir=resolve(raw.pop("data_dir", DATA_DIR)),
                  checkpoint=resolve(raw.pop("checkpoint", None)),
@@ -214,7 +198,6 @@ def load_config(path: str | Path | None = None) -> Config:
                  train=_build(TrainConfig, sections["train"]),
                  evaluate=_build(EvaluateConfig, sections["evaluate"]),
                  figures=_build(FigureConfig, sections["figures"]),
-                 mcmc=_build(MCMCConfig, sections["mcmc"]),
                  timing=_build(TimingConfig, sections["timing"]),
                  sensitivity=raw.pop("sensitivity", {}) or {})
     if raw:

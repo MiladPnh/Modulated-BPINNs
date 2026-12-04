@@ -45,7 +45,7 @@ def at(rows, q):
 def make_figure(res: dict, S_data, out: Path, dpi: int) -> None:
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(1, 3, figsize=(22, 6))
-        net_items = [(lab, r) for lab, r in res.items() if "MCMC" not in lab]
+        net_items = list(res.items())
         colors = plt.cm.berlin(np.linspace(0., 1., len(net_items)))
         for (lab, r), c in zip(net_items, colors):
             R, q = np.array(r["rows"]), np.array(r["q"])
@@ -53,13 +53,6 @@ def make_figure(res: dict, S_data, out: Path, dpi: int) -> None:
             ax[0].fill_between(q, R[:, 3], R[:, 5], color=c, alpha=0.2)
             ax[1].plot(q, R[:, 0], "-", color=c, linewidth=2.5, label=lab)
             ax[2].plot(q, R[:, 1], "-", color=c, linewidth=2.5, label=lab)
-        mc = res["batch affinity (MCMC)"]
-        R, q = np.array(mc["rows"]), np.array(mc["q"])
-        kw = dict(ls="none", marker="s", markersize=9, color="0.45", markeredgecolor="k", markeredgewidth=0.8,
-                  label=r"Prior $\alpha$ center 0.030 L/mg (FDM calibration)")
-        ax[0].plot(q, R[:, 4], **kw)
-        ax[1].plot(q, R[:, 0], **kw)
-        ax[2].plot(q, R[:, 1], **kw)
         ax[0].plot(*zip(*S_data), "o", markersize=10, markerfacecolor="none", markeredgecolor="k", markeredgewidth=1.8,
                    zorder=5, label="Mass balance of measured curves")
         sub = r"{$C_0=100$ mg/L, $\varepsilon_{\Omega_2}=0.371$}"
@@ -102,16 +95,6 @@ def main(argv: list[str] | None = None) -> None:
         a1, b1 = at(rows, 1.99)[0], at(rows, 1.99)[1]
         table.append(f"    {run['table_label']} & $3 \\times 10^{{-3}}$ & {run['beta_centre']} & {run['width']} & "
                      f"{S[0]:.2f} / {S[1]:.2f} / {S[2]:.2f} & {a1 * 1e3:.2f} & {b1:.2f} \\\\")
-
-    with open(resolve(cfg.sensitivity["mcmc_table"])) as fh:
-        mc = [r for r in json.load(fh) if r["exp"] in (1, 2, 3) and r.get("w", 1.0) == 1.0]
-    res["batch affinity (MCMC)"] = dict(
-        q=[r["q"] for r in mc],
-        rows=[[r["median"]["alpha"], r["median"]["beta"], r["alpha_beta_median"], np.nan, r["S_median"], np.nan]
-              for r in mc])
-    R = np.array(res["batch affinity (MCMC)"]["rows"])
-    table.append(f"    Batch affinity, FDM calibration & 0.030 & 2.06 & 1 ($\\sigma_{{p,3}} = 0.25$) & "
-                 f"{R[0, 4]:.2f} / {R[1, 4]:.2f} / {R[2, 4]:.2f} & {R[0, 0] * 1e3:.1f} & {R[0, 1]:.2f} \\\\")
 
     df = load_breakthrough(cfg.data_dir)
     S_data = []

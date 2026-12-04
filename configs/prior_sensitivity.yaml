@@ -1,7 +1,6 @@
 # SI Section 3: Table 2 and Fig. 1.
 inherit: paper.yaml
 sensitivity:
-  mcmc_table: results/mcmc_batch_affinity/table.json     # or runs/mcmc_batch_affinity/table.json after a rerun
   runs:
     - checkpoint: checkpoints/adopted_prior
       label: 'Adopted prior'

@@ -6,7 +6,7 @@ import math
 import pandas as pd
 import torch
 
-from .config import (BATCH_AFFINITY, BATCH_AFFINITY_LOG_SD, BATCH_CAPACITY, BULK_DENSITY, CLAY_MASS, COLUMN_FACTOR,
+from .config import (BATCH_CAPACITY, BULK_DENSITY, CLAY_MASS, COLUMN_FACTOR,
                      DIFFUSION_COEF, LAYER_MASS, LENGTH, MM3_PER_L, POROSITY_SAND, PRIOR_LOG_MEDIAN, PRIOR_LOG_SD,
                      X_INTERFACE_1, X_INTERFACE_2, PriorConfig, TrainConfig, clay_fraction)
 from .models import ParameterNetwork, Solver, grouped_forward, sample_theta
@@ -30,16 +30,11 @@ class Prior:
         self.sd = torch.tensor(PRIOR_LOG_SD, device=device) * w
         if cfg.sd_a_Lc:
             self.sd[1] = cfg.sd_a_Lc * w
-        if cfg.name == "batch_affinity":
-            self.sd[2] = BATCH_AFFINITY_LOG_SD * w
 
     def mean(self, lam: torch.Tensor) -> torch.Tensor:
         """Prior mean of ln theta [B, 4] (or [1, 4]) for scaled designs lam [B, 3]."""
         por = lam[:, 0:1] * self.p_rng[0] + self.p_min[0]
         ln_beta = torch.log(COLUMN_FACTOR * BATCH_CAPACITY * clay_fraction(por))
-        if self.cfg.name == "batch_affinity":
-            return torch.cat([self.log_median[:2].expand(len(lam), 2), torch.full_like(por, math.log(BATCH_AFFINITY)),
-                              ln_beta], 1)
         return torch.cat([self.log_median[:3].expand(len(lam), 3), ln_beta], 1)
 
     def kl(self, mu: torch.Tensor, L: torch.Tensor, lam: torch.Tensor) -> torch.Tensor:
@@ -56,10 +51,7 @@ class Prior:
         """Start the parameter network at the prior median for lambda = 0."""
         bias = param_net.net[2].bias
         bias[:4] = self.log_median
-        if self.cfg.name in ("adopted", "batch_affinity"):
-            bias[3] = math.log(COLUMN_FACTOR * BATCH_CAPACITY * CLAY_MASS[0.371] / LAYER_MASS)
-        if self.cfg.name == "batch_affinity":
-            bias[2] = math.log(BATCH_AFFINITY)
+        bias[3] = math.log(COLUMN_FACTOR * BATCH_CAPACITY * CLAY_MASS[0.371] / LAYER_MASS)
 
 
 def normalised_flux(c, c_x, a_L, eps, q):
